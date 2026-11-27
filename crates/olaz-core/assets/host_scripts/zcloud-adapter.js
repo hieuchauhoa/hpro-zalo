@@ -464,7 +464,7 @@
     on(E.ADD_CLOUD_ITEMS, itemsChanged);
     on(E.REMOVE_CLOUD_ITEMS, removed);
     on(E.REMOVE_THREAD_CLOUD, threadRemoved);
-    setInterval(() => { emit('settings', settingsSnapshot()); }, 3000);
+    setInterval(() => { emit('settings', settingsSnapshot()); }, 10000);
     setInterval(() => publish(false), 60000);
     publish(true);
   };

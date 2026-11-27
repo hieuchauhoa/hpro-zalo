@@ -248,7 +248,7 @@
     activity() { try { document.dispatchEvent(new Event('touchstart')); } catch {} },
   };
 
-  const t = setInterval(() => { try { publish(false); } catch (e) { diag('publish failed: ' + e); } }, 1500);
+  const t = setInterval(() => { try { publish(false); } catch (e) { diag('publish failed: ' + e); } }, 3000);
   window.addEventListener('beforeunload', () => clearInterval(t));
   post({ kind: 'ready' });
   diag('shim installed');

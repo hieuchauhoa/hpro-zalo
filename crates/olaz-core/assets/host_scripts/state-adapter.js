@@ -253,7 +253,7 @@
           const key = JSON.stringify(rows);
           if (key !== lastKey) { lastKey = key; post({ page: 'main', conversations: rows }); }
         };
-        convTimer = setInterval(() => { publish().catch((e) => diag('conversations publish failed: ' + e)); }, 1500);
+        convTimer = setInterval(() => { if (document.hidden) return; publish().catch((e) => diag('conversations publish failed: ' + e)); }, 4000);
         publish().catch(() => {});
       };
       if (!tryAttach()) { const t = setInterval(() => { if (tryAttach()) clearInterval(t); }, 500); }
@@ -328,7 +328,9 @@
     });
     let last = '';
     const snapshot = () => {
-      const root = document.querySelector('.login-qr-page') || document.querySelector('#app-page');
+      // Only the login screen is scraped; walking a larger root
+      // (querySelectorAll + innerText forces layout) on every DOM mutation is expensive.
+      const root = document.querySelector('.login-qr-page') || (document.querySelector('#app-page .login-qr') && document.querySelector('#app-page'));
       if (!root) return null;
       const imgs = Array.from(root.querySelectorAll('img')).filter((i) => i.src && i.naturalWidth >= 64);
       const qrImg = root.querySelector('.qr-image img, img.qr-image, .login-qr__frame-qr img') || imgs.find((i) => i.src.startsWith('data:image/png') || i.src.startsWith('data:image/svg'));
@@ -351,8 +353,10 @@
       if (key !== last) { last = key; post(s); }
     };
     const start = () => {
-      new MutationObserver(tick).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
-      setInterval(tick, 1500);
+      let pendingTick = null;
+      const lazyTick = () => { if (pendingTick) return; pendingTick = setTimeout(() => { pendingTick = null; tick(); }, 400); };
+      new MutationObserver(lazyTick).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      setInterval(() => { if (!document.hidden) tick(); }, 3000);
       tick();
     };
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

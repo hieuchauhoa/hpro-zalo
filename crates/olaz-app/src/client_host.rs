@@ -2760,7 +2760,9 @@ fn build_zalo_webkit_settings(user_agent: &str, direct_ui: bool) -> Settings {
     if std::env::var_os("OLAZ_ENABLE_WEBKIT_HWACCEL").is_none() {
         settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Never);
     }
-    settings.set_enable_developer_extras(true);
+    // Dev tools and animated scrolling cost CPU on old machines (software rendering); opt back in via env.
+    settings.set_enable_developer_extras(std::env::var_os("OLAZ_WEBKIT_DEVTOOLS").is_some());
+    settings.set_enable_smooth_scrolling(std::env::var_os("OLAZ_WEBKIT_SMOOTH_SCROLL").is_some());
     settings.set_enable_media_stream(true);
     settings.set_enable_mediasource(true);
     settings.set_javascript_can_open_windows_automatically(direct_ui);

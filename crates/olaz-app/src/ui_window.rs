@@ -571,7 +571,7 @@ impl OlazAppWindow {
         instance_rx: Option<tokio::sync::mpsc::UnboundedReceiver<ProfileInstanceEvent>>,
         api_port: Option<u16>,
     ) -> Rc<Self> {
-        gtk::Window::set_default_icon_name("olaz");
+        gtk::Window::set_default_icon_name("hpro-zalo");
         install_account_rail_css();
 
         let hide_on_startup = start_minimized && !demo_mode;

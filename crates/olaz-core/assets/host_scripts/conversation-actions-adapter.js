@@ -282,8 +282,8 @@
       safe(() => X.bus.subscribe((type) => { if (types.has(type)) schedule(100); }), null);
     }
   };
-  setInterval(publish, 8000);
-  setInterval(() => { if (!lastKey || !ready()) publish(); }, 1000);   // until the services resolve and the hidden state is loaded
+  setInterval(publish, 20000);
+  setInterval(() => { if (!lastKey || !ready()) publish(); }, 3000);   // until the services resolve and the hidden state is loaded
   setTimeout(publish, 500);
   const publishSoon = () => schedule(150);
 

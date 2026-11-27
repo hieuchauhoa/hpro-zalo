@@ -203,7 +203,7 @@
     if (started || !resolve()) return;
     started = true;
     refreshRequests(false);
-    setInterval(() => { try { publish(); } catch (e) { diag('publish failed: ' + e); } }, 3000);
+    setInterval(() => { try { publish(); } catch (e) { diag('publish failed: ' + e); } }, 8000);
     // Safety net behind the realtime friend-request events: a full server refresh every 3 minutes.
     setInterval(() => { refreshRequests(true); }, 180000);
     publish();

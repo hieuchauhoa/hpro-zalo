@@ -4916,6 +4916,15 @@ static WAIT_FOR_DB_MIGRATE_RE: Lazy<Regex> = Lazy::new(|| {
     .expect("valid waitForDBMigrate regex")
 });
 
+/// The in-use "upgrade database" modal (`STR_DB_MIGRATION_ONBOARDING_*`). The server can force it
+/// (`force_start_migrate`), but HPro Zalo stays on IndexedDB, so it must never render.
+static DATA_MIGRATION_MODAL_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(
+        r#"return ([A-Za-z_$][\w$]*\.a\.createElement\([A-Za-z_$][\w$]*\.default,\{visible:!0,[^{}]{0,160}?"data-id":"div_data_migration")"#,
+    )
+    .expect("valid data migration modal regex")
+});
+
 static MIGRATE_DB_SF_START_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r#"\.start\(([A-Za-z_$][\w$.]*\.migrate_db_sf)\)"#)
         .expect("valid migrate_db_sf start regex")
@@ -4961,6 +4970,7 @@ pub fn patch_zalo_linux_renderer_bundle(bytes: &[u8]) -> Option<Vec<u8>> {
         b"detectFilesystemSync",
         b"waitForDBMigrate(",
         b".migrate_db_sf",
+        b"div_data_migration",
         b"\"+ou9\":",
         b"sticker-resource-cache",
         b"zpw_ver:i.default.apiVersion",
@@ -5434,6 +5444,15 @@ pub fn patch_zalo_linux_renderer_bundle(bytes: &[u8]) -> Option<Vec<u8>> {
         }
     }
 
+    // Suppress the forced "upgrade database" modal; `!1&&` keeps the patch idempotent and the
+    // component renders nothing.
+    if s.contains("div_data_migration") && DATA_MIGRATION_MODAL_RE.is_match(&s) {
+        s = DATA_MIGRATION_MODAL_RE
+            .replace_all(&s, "return !1&&${1}")
+            .into_owned();
+        changed = true;
+    }
+
     // 18. Sticker module `+ou9`: enable direct web sticker rendering (`isWeb = true`).
     // In Zalo Desktop, `+ou9` checks `isWeb()`. When false, it attempts to download stickers to local disk
     // via Node.js fs/crypto/Dprd and load via file:/// or zfile://, which fails in browser and shows grey placeholder smileys.
@@ -5673,4 +5692,17 @@ fn read_proc_meminfo() -> (u64, u64) {
         total_kb.map(|k| k * 1024).unwrap_or(default_total),
         avail_kb.map(|k| k * 1024).unwrap_or(default_free),
     )
+}
+
+#[cfg(test)]
+mod data_migration_modal_tests {
+    use super::patch_zalo_linux_renderer_bundle;
+
+    #[test]
+    fn hides_forced_db_migration_modal_once() {
+        let src = br#"n.a=()=>{return s.a.createElement(l.default,{visible:!0,showCloseButton:!1,noPadding:!0,width:420,"data-id":"div_data_migration",zIndex:1},x)}"#;
+        let out = patch_zalo_linux_renderer_bundle(src).expect("patched");
+        assert!(String::from_utf8_lossy(&out).contains("return !1&&s.a.createElement(l.default"));
+        assert!(patch_zalo_linux_renderer_bundle(&out).is_none());
+    }
 }

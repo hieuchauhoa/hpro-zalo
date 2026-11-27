@@ -390,7 +390,7 @@
     listen(m2, 2);
     listen(m1, 1);
     // Safety net for state changes that bypass setState wrappers.
-    setInterval(publish, 1500);
+    setInterval(publish, 4000);
     diag('installed (sync v' + (safe(() => ctl.isSyncV2Enabled(), true) ? 2 : 1) + ', shouldTransfer=' + safe(() => ctl.shouldTransferMessages(), '?') + ')');
     publish();
     return true;
